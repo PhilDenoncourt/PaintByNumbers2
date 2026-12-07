@@ -8,7 +8,7 @@ import { AmazonCta, AssociateDisclosure, SwatchRow } from './AmazonCta';
  */
 export function AffiliateExportHero() {
   const { t } = useTranslation();
-  const { setLabel, buyUrl, swatches, trackClick } = useAffiliatePreset();
+  const { preset, setLabel, swatches } = useAffiliatePreset();
 
   return (
     <div className="rounded-2xl overflow-hidden border border-[#fde9c8] dark:border-amber-900/40 bg-gradient-to-br from-[#fff7ed] to-[#fffbeb] dark:from-amber-950/40 dark:to-amber-900/20 shadow-[0_6px_20px_rgba(255,153,0,0.12)]">
@@ -23,8 +23,8 @@ export function AffiliateExportHero() {
           <SwatchRow colors={swatches} height={18} />
         </div>
         <AmazonCta
-          href={buyUrl}
-          onClick={trackClick}
+          preset={preset}
+          placement="export"
           label={t('affiliate.buyOnAmazon', { set: setLabel })}
         />
         <AssociateDisclosure short />

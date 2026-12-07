@@ -13,7 +13,7 @@ export function SessionControls() {
       event.target.value = '';
     }} />
     <button onClick={() => input.current?.click()}>{t('export.loadSession')}</button>
-    <button onClick={() => void projectPersistence.saveNow()}>{t('export.saveToBrowser')}</button>
+    <button onClick={() => void projectPersistence.saveManually()}>{t('export.saveToBrowser')}</button>
     <button onClick={() => void projectPersistence.downloadCurrent()}>{t('export.exportSession')}</button>
   </div>;
 }

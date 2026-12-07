@@ -62,7 +62,7 @@ export function ContextPanel({ onClose }: { onClose?: () => void }) {
       {/* Sticky generate footer */}
       <div className="shrink-0 border-t border-gray-100 dark:border-gray-700 px-[18px] py-[14px] bg-white dark:bg-gray-800">
         <button
-          onClick={startPipeline}
+          onClick={() => void startPipeline()}
           disabled={running}
           className={`flex items-center justify-center gap-2 w-full py-[13px] rounded-[11px] text-sm font-bold transition-colors ${
             running

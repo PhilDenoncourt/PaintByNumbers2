@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { generateSvg, downloadSvg } from '../../export/svgExporter';
 import { downloadPdf, downloadColorLegendPdf } from '../../export/pdfExporter';
 import { downloadPng, downloadColorLegendPng } from '../../export/pngExporter';
-import { trackEvent } from '../../utils/analytics';
+import { trackExport } from '../../utils/editorAnalytics';
 
 export function ExportButton() {
   const { t } = useTranslation();
   const result = useAppStore((s) => s.result);
+  const resultSettings = useAppStore((s) => s.resultSettings);
   const presetPaletteId = useAppStore((s) => s.settings.presetPaletteId);
 
   if (!result) return null;
@@ -16,19 +17,19 @@ export function ExportButton() {
     const svg = generateSvg(result, includeColor, presetPaletteId);
     const suffix = includeColor ? 'colored' : 'outline';
     downloadSvg(svg, `paint-by-numbers-${suffix}.svg`);
-    trackEvent('export', { format: 'svg', variant: suffix });
+    trackExport(resultSettings, { format: 'svg', variant: suffix });
   };
 
   const handlePdfExport = (includeColor: boolean) => {
     const suffix = includeColor ? 'colored' : 'outline';
     downloadPdf(result, includeColor, `paint-by-numbers-${suffix}.pdf`, presetPaletteId);
-    trackEvent('export', { format: 'pdf', variant: suffix });
+    trackExport(resultSettings, { format: 'pdf', variant: suffix });
   };
 
   const handlePngExport = (includeColor: boolean) => {
     const suffix = includeColor ? 'colored' : 'outline';
     downloadPng(result, includeColor, `paint-by-numbers-${suffix}.png`);
-    trackEvent('export', { format: 'png', variant: suffix });
+    trackExport(resultSettings, { format: 'png', variant: suffix });
   };
 
   const handleColorGuideExport = (format: 'svg' | 'pdf' | 'png') => {
@@ -41,7 +42,7 @@ export function ExportButton() {
       downloadColorLegendPng(result, presetPaletteId);
     }
 
-    trackEvent('export', { format, variant: 'color-guide' });
+    trackExport(resultSettings, { format, variant: 'color-guide' });
   };
 
   return (

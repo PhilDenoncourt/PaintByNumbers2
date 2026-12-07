@@ -1,9 +1,11 @@
+import { useAffiliateLink, type Placement } from '../../hooks/useAffiliatePreset';
+import type { PresetPalette } from '../../data/paletteRegistry';
 import { useTranslation } from 'react-i18next';
 
 interface AmazonCtaProps {
-  href: string;
+  preset: PresetPalette;
+  placement: Placement;
   label: string;
-  onClick?: () => void;
   /** `full` = the big money button; `pill` = the compact legend-bar variant. */
   variant?: 'full' | 'pill';
 }
@@ -12,14 +14,14 @@ interface AmazonCtaProps {
  * The Amazon affiliate CTA — the site's revenue surface. Always opens the
  * selected paint set's `vendorUrl` in a new tab with `rel="noopener sponsored"`.
  */
-export function AmazonCta({ href, label, onClick, variant = 'full' }: AmazonCtaProps) {
+export function AmazonCta({ preset, placement, label, variant = 'full' }: AmazonCtaProps) {
+  const link = useAffiliateLink(preset, placement);
   if (variant === 'pill') {
     return (
       <a
-        href={href}
+        {...link}
         target="_blank"
         rel="noopener sponsored"
-        onClick={onClick}
         className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#0f1111] bg-[#ffd814] hover:bg-[#f7ca00] px-[11px] py-[5px] rounded-[7px] no-underline border border-[#f0c000] whitespace-nowrap"
       >
         🛒 {label} ↗
@@ -29,10 +31,9 @@ export function AmazonCta({ href, label, onClick, variant = 'full' }: AmazonCtaP
 
   return (
     <a
-      href={href}
+      {...link}
       target="_blank"
       rel="noopener sponsored"
-      onClick={onClick}
       className="flex items-center justify-center gap-2 w-full py-[13px] rounded-[11px] bg-[#ffd814] hover:bg-[#f7ca00] text-[#0f1111] text-[13.5px] font-bold no-underline border border-[#f0c000] shadow-[0_4px_12px_rgba(255,153,0,0.28)]"
     >
       <span className="text-[15px]">🛒</span> {label} ↗

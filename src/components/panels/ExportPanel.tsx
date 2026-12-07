@@ -10,7 +10,7 @@ import {
   type PaperSizeId,
 } from '../../export/paperSizes';
 import { downloadPng, downloadColorLegendPng } from '../../export/pngExporter';
-import { trackEvent } from '../../utils/analytics';
+import { trackExport } from '../../utils/editorAnalytics';
 import { projectPersistence, useProjectPersistence } from '../../projects/projectPersistence';
 import { useProjectMessage } from '../../projects/projectMessages';
 import { useRenderLabels } from '../../state/useRenderLabels';
@@ -28,6 +28,7 @@ export function ExportPanel() {
   const { t } = useTranslation();
   const message = useProjectMessage();
   const result = useAppStore((s) => s.result);
+  const resultSettings = useAppStore((s) => s.resultSettings);
   const presetPaletteId = useAppStore((s) => s.settings.presetPaletteId);
   const { metadata } = useProjectPersistence();
   // Exports must match what's on screen: same scale, same manual positions
@@ -58,24 +59,24 @@ export function ExportPanel() {
         renderLabels,
         { pageSize, tileOnto: tiled ? tileOnto : null },
       );
-      trackEvent('export', { format, variant: suffix, pageSize, tileOnto: tiled ? tileOnto : 'none' });
+      trackExport(resultSettings, { format, variant: suffix, pageSize, tileOnto: tiled ? tileOnto : 'none' });
       return;
     }
-    trackEvent('export', { format, variant: suffix });
+    trackExport(resultSettings, { format, variant: suffix });
   };
 
   const exportLaserSvg = () => {
     downloadSvg(generateLaserSvg(result, renderLabels), 'paint-by-numbers-laser.svg');
-    trackEvent('export', { format: 'svg', variant: 'laser' });
+    trackExport(resultSettings, { format: 'svg', variant: 'laser' });
   };
 
   const exportColorGuide = (format: 'pdf' | 'png') => {
     if (format === 'pdf') downloadColorLegendPdf(result, presetPaletteId);
     else downloadColorLegendPng(result, presetPaletteId);
-    trackEvent('export', { format, variant: 'color-guide' });
+    trackExport(resultSettings, { format, variant: 'color-guide' });
   };
 
-  const handleSaveToBrowser = () => { void projectPersistence.saveNow(); };
+  const handleSaveToBrowser = () => { void projectPersistence.saveManually(); };
 
   const handleExportJson = () => {
     void projectPersistence.downloadCurrent();

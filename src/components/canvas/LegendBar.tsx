@@ -12,7 +12,7 @@ import { useAffiliatePreset } from '../../hooks/useAffiliatePreset';
 export function LegendBar() {
   const { t } = useTranslation();
   const result = useAppStore((s) => s.result);
-  const { setLabel, buyUrl, trackClick } = useAffiliatePreset();
+  const { preset, setLabel } = useAffiliatePreset();
 
   if (!result) return null;
 
@@ -27,8 +27,8 @@ export function LegendBar() {
         </span>
         <AmazonCta
           variant="pill"
-          href={buyUrl}
-          onClick={trackClick}
+          preset={preset}
+          placement="legend"
           label={t('affiliate.getTheseIn', { set: setLabel })}
         />
       </div>

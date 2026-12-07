@@ -10,7 +10,7 @@ import { AmazonCta, SwatchRow } from './AmazonCta';
  */
 export function AffiliatePaletteHero() {
   const { t } = useTranslation();
-  const { preset, brand, setLabel, buyUrl, swatches, brands, selectBrand, selectSet, trackClick } =
+  const { preset, brand, setLabel, swatches, brands, selectBrand, selectSet } =
     useAffiliatePreset();
 
   const setsForBrand = palettesForBrand(brand);
@@ -94,8 +94,8 @@ export function AffiliatePaletteHero() {
 
         {/* Amazon CTA */}
         <AmazonCta
-          href={buyUrl}
-          onClick={trackClick}
+          preset={preset}
+          placement="palette"
           label={t('affiliate.buyOnAmazon', { set: setLabel })}
         />
       </div>
