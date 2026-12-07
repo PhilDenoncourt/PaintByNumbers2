@@ -1,3 +1,4 @@
+import { trackEvent } from '../../utils/analytics';
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../state/appStore';
@@ -75,6 +76,21 @@ export function PaintMode({ onClose }: PaintModeProps) {
 
   const totalRegions = result?.regions.length ?? 0;
   const isComplete = totalRegions > 0 && painted.size === totalRegions;
+
+  // Count each milestone once per opening, including when a whole color is
+  // marked at once. Toggling regions and React effect replays must not inflate it.
+  const milestones = useRef(new Set<string>());
+  useEffect(() => {
+    if (!result) return;
+    const report = (event: string) => {
+      if (milestones.current.has(event)) return;
+      milestones.current.add(event);
+      trackEvent(event);
+    };
+    report('paint_open');
+    if (painted.size > 0) report('paint_start');
+    if (isComplete) report('paint_complete');
+  }, [result, painted.size, isComplete]);
 
   // ---- Rendering -----------------------------------------------------------
 

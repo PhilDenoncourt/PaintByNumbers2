@@ -1,12 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { PaintMode } from '../../../components/paint/PaintMode';
+import { StrictMode } from 'react';
+import { trackEvent } from '../../../utils/analytics';
 import { useAppStore } from '../../../state/appStore';
 import type { PipelineResult, PipelineSettings, LabelOverride } from '../../../state/types';
 
 vi.mock('../../../state/appStore', () => ({
   useAppStore: vi.fn(),
 }));
+vi.mock('../../../utils/analytics', () => ({ trackEvent: vi.fn() }));
 
 type StoreState = {
   result: PipelineResult | null;
@@ -67,12 +70,16 @@ describe('PaintMode', () => {
 
   beforeEach(() => {
     onClose.mockClear();
+    vi.mocked(trackEvent).mockClear();
+    // These tests exercise interactions and milestones without rasterizing.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.stubGlobal('ResizeObserver', MockResizeObserver);
     vi.stubGlobal('PointerEvent', FakePointerEvent);
     (HTMLElement.prototype as unknown as { setPointerCapture: () => void }).setPointerCapture = vi.fn();
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -87,6 +94,18 @@ describe('PaintMode', () => {
     render(<PaintMode onClose={onClose} />);
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
+  });
+
+  it('counts each milestone once across effect replays and repainting', () => {
+    mockStore(makeResult());
+    render(<StrictMode><PaintMode onClose={onClose} /></StrictMode>);
+    for (const color of ['1', '2']) {
+      fireEvent.click(screen.getByText(color).closest('button')!);
+      fireEvent.click(screen.getByText('paintMode.toggleAll'));
+    }
+    fireEvent.click(screen.getByText('paintMode.toggleAll'));
+    fireEvent.click(screen.getByText('paintMode.toggleAll'));
+    expect(vi.mocked(trackEvent).mock.calls).toEqual([['paint_open'], ['paint_start'], ['paint_complete']]);
   });
 
   it('calls onClose when the exit button is clicked', () => {

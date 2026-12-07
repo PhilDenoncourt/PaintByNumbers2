@@ -1,3 +1,5 @@
+import { trackEvent } from '../utils/analytics';
+import { editorOpened } from '../utils/editorAnalytics';
 import { useSyncExternalStore } from 'react';
 import { useAppStore } from '../state/appStore';
 import { projectRepository, ProjectConflictError } from './projectRepository';
@@ -128,6 +130,10 @@ export const projectPersistence = {
     queued = queued.then(write);
     await queued;
   },
+  async saveManually(): Promise<void> {
+    await this.saveNow();
+    if (snapshot.remember && snapshot.status === 'saved') trackEvent('project_saved');
+  },
   async resume(): Promise<void> {
     clearTimers();
     await queued;
@@ -136,6 +142,7 @@ export const projectPersistence = {
     hydrated = false;
     try {
       await useAppStore.getState().restoreProject(project);
+      editorOpened('resume', project.activePanel, Boolean(project.result));
       expectedRevision = project.revision;
       savedStoreRevision = useAppStore.getState().durableRevision;
       lastResult = project.result;
@@ -152,6 +159,7 @@ export const projectPersistence = {
     try {
       await useAppStore.getState().restoreProject({ ...project, id: crypto.randomUUID(), revision: 0,
         createdAt: Date.now(), updatedAt: Date.now() });
+      editorOpened('import', project.activePanel, Boolean(project.result));
       lastResult = project.result;
       lastResultSettings = project.resultSettings;
     } finally { hydrated = true; }
@@ -159,11 +167,15 @@ export const projectPersistence = {
   },
   async downloadCurrent(): Promise<void> {
     const project = buildProject();
-    if (project) await exportProjectFile(project);
+    if (!project) return;
+    await exportProjectFile(project);
+    trackEvent('project_download');
   },
   async downloadSaved(): Promise<void> {
     const project = await projectRepository.load();
-    if (project) await exportProjectFile(project);
+    if (!project) return;
+    await exportProjectFile(project);
+    trackEvent('project_download');
   },
   async deleteSaved(): Promise<void> {
     clearTimers();

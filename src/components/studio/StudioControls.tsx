@@ -170,7 +170,7 @@ export function StudioControls() {
       {/* Generate */}
       <div className="mt-auto pt-1">
         <button
-          onClick={startPipeline}
+          onClick={() => void startPipeline()}
           disabled={running}
           className="w-full py-4 rounded-[16px] font-display text-[15px] font-extrabold transition-opacity disabled:opacity-60"
           style={{ background: tk.generateBg, color: tk.generateFg, boxShadow: tk.generateShadow }}

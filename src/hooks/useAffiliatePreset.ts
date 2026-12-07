@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useAppStore } from '../state/appStore';
 import {
   findPresetPalette,
@@ -6,7 +6,7 @@ import {
   presetBrands,
   type PresetPalette,
 } from '../data/paletteRegistry';
-import { trackAffiliateClick } from '../utils/analytics';
+import { trackEvent } from '../utils/analytics';
 
 /**
  * Recommended fallback set used for the Amazon affiliate CTAs when the user
@@ -22,8 +22,6 @@ export interface AffiliatePreset {
   brand: string;
   /** Human label for the set, e.g. "Crayola 24" or "Prismacolor Premier 72". */
   setLabel: string;
-  /** Destination URL — always the selected preset's affiliate `vendorUrl`. */
-  buyUrl: string;
   /** First N swatch colors as CSS `rgb()` strings for the preview row. */
   swatches: string[];
   /** All brand names, in display order. */
@@ -34,8 +32,6 @@ export interface AffiliatePreset {
   selectBrand: (brand: string) => void;
   /** Select a specific set by preset id. */
   selectSet: (presetId: string) => void;
-  /** Fire the affiliate_click analytics event for the current selection. */
-  trackClick: () => void;
 }
 
 export function useAffiliatePreset(swatchCount = 9): AffiliatePreset {
@@ -65,20 +61,39 @@ export function useAffiliatePreset(swatchCount = 9): AffiliatePreset {
     [updateSettings]
   );
 
-  const trackClick = useCallback(() => {
-    trackAffiliateClick(preset.brand, preset.id);
-  }, [preset.brand, preset.id]);
-
   return {
     preset,
     brand: preset.brand,
     setLabel: preset.label,
-    buyUrl: preset.vendorUrl,
     swatches,
     brands: presetBrands,
     isExplicit,
     selectBrand,
     selectSet,
-    trackClick,
+  };
+}
+
+export type Placement = 'palette' | 'export' | 'legend';
+
+export function useAffiliateLink(preset: PresetPalette, placement: Placement) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const { brand, id: set_id } = preset;
+  useEffect(() => {
+    const link = ref.current;
+    if (!link || typeof IntersectionObserver === 'undefined') return;
+    let active = true;
+    const observer = new IntersectionObserver(entries => {
+      if (!active || !entries.some(e => e.isIntersecting && e.intersectionRatio >= 0.5)) return;
+      active = false;
+      observer.disconnect();
+      trackEvent('affiliate_impression', { brand, set_id, placement });
+    }, { threshold: 0.5 });
+    observer.observe(link);
+    return () => { active = false; observer.disconnect(); };
+  }, [brand, set_id, placement]);
+
+  return {
+    href: preset.vendorUrl, ref,
+    onClick: () => trackEvent('affiliate_click', { brand, set_id, placement }),
   };
 }

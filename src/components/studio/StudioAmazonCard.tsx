@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { palettesForBrand } from '../../data/paletteRegistry';
-import { useAffiliatePreset } from '../../hooks/useAffiliatePreset';
+import { useAffiliateLink, useAffiliatePreset } from '../../hooks/useAffiliatePreset';
 import { useStudioTokens, AMAZON_YELLOW } from './studioTokens';
 
 /**
@@ -12,8 +12,9 @@ import { useStudioTokens, AMAZON_YELLOW } from './studioTokens';
 export function StudioAmazonCard({ bigSetNote = false }: { bigSetNote?: boolean }) {
   const { t } = useTranslation();
   const tk = useStudioTokens();
-  const { preset, brand, setLabel, buyUrl, swatches, brands, selectBrand, selectSet, trackClick } =
+  const { preset, brand, setLabel, swatches, brands, selectBrand, selectSet } =
     useAffiliatePreset();
+  const link = useAffiliateLink(preset, 'palette');
   const setsForBrand = palettesForBrand(brand);
 
   return (
@@ -106,10 +107,9 @@ export function StudioAmazonCard({ bigSetNote = false }: { bigSetNote?: boolean 
       )}
 
       <a
-        href={buyUrl}
+        {...link}
         target="_blank"
         rel="noopener sponsored"
-        onClick={trackClick}
         className="flex items-center justify-center gap-2 w-full py-[14px] rounded-[14px] no-underline font-display text-[14px] font-bold"
         style={{ background: AMAZON_YELLOW, color: '#0f1111', boxShadow: '0 8px 20px -6px rgba(255,216,20,.55)' }}
       >

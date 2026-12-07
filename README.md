@@ -36,14 +36,10 @@ This app supports optional GA4 tracking for a static deployment.
 2. Set `VITE_GA_MEASUREMENT_ID` in your hosting environment (Render dashboard or `render.yaml` with secret sync).
 3. Build and deploy as usual.
 
-When `VITE_GA_MEASUREMENT_ID` is present, the app tracks:
-
-- `page_view`
-- `image_upload`
-- `pipeline_start`
-- `pipeline_complete`
-- `pipeline_error`
-- `export`
+The [GA4 reporting guide](docs/analytics.md) explains the saved exploration,
+event definitions, deployment checks and how to measure feature adoption.
+Tracking covers editor navigation, tool use, generation, Paint Mode, projects,
+exports and affiliate links. The app processes photos locally.
 
 When `VITE_GA_MEASUREMENT_ID` is not set, no analytics scripts are loaded.
 

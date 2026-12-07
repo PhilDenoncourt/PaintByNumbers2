@@ -31,6 +31,7 @@ import type {
 import RegionOpsWorker from '../workers/regionOps.worker?worker';
 import ContourWorker from '../workers/contour.worker?worker';
 import LabelWorker from '../workers/label.worker?worker';
+import { editorOpened, generationStarted, settingsChanged } from '../utils/editorAnalytics';
 import { trackEvent } from '../utils/analytics';
 import { rgbToLab } from '../algorithms/colorUtils';
 import { applyPreprocessing } from '../utils/preprocessImage';
@@ -158,7 +159,7 @@ interface AppState {
   restoreProject: (project: LocalProject) => Promise<void>;
   updateSettings: (partial: Partial<PipelineSettings>) => void;
   setAutoRegenerate: (value: boolean) => void;
-  startPipeline: () => Promise<void>;
+  startPipeline: (trigger?: 'manual' | 'automatic') => Promise<void>;
   setHoveredRegion: (id: number | null) => void;
   setSelectedColor: (idx: number | null) => void;
   setViewMode: (mode: ViewMode) => void;
@@ -331,6 +332,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       width: imageData.width,
       height: imageData.height,
     });
+    editorOpened('upload', get().ui.activePanel, false);
   },
 
   restoreProject: async (project) => {
@@ -367,6 +369,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   updateSettings: (partial) => {
+    settingsChanged(get().settings, partial);
     set((s) => ({ settings: { ...s.settings, ...partial }, durableRevision: s.durableRevision + 1,
       history: s.history.slice(0, s.historyIndex + 1) }));
     cancelSettingsHistory();
@@ -396,11 +399,12 @@ export const useAppStore = create<AppState>((set, get) => ({
         autoRegenTimer = setTimeout(fire, 300);
         return;
       }
-      void s.startPipeline();
+      void s.startPipeline('automatic');
     }, AUTO_REGEN_DEBOUNCE_MS);
   },
 
   setAutoRegenerate: (value) => {
+    if (value !== get().autoRegenerate) trackEvent('feature_used', { feature: value ? 'auto_on' : 'auto_off' });
     if (!value && autoRegenTimer !== null) {
       clearTimeout(autoRegenTimer);
       autoRegenTimer = null;
@@ -408,47 +412,34 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ autoRegenerate: value });
   },
 
-  startPipeline: async () => {
+  startPipeline: async (trigger = 'manual') => {
     const { sourceImage, settings, labelOverrides: prevOverrides } = get();
     if (!sourceImage) return;
     const token = ++generationToken;
 
-    trackEvent('pipeline_start', {
-      algorithm: settings.algorithm,
-      palette_size: settings.paletteSize,
-      min_region_size: settings.minRegionSize,
-      min_region_thickness: settings.minRegionThickness,
-      detail_level: settings.detailLevel,
-    });
-
-    // Build a fresh ImageData every run — applies crop & rotation and prevents
-    // the mutation-accumulation bug that occurred when preprocessing ran in-place
-    // on the same ImageData object across multiple pipeline runs.
-    const { imageData } = applyCropRotate(sourceImage, settings.cropRect, settings.rotation);
-
-    set({
-      // Keep sourceImageData in sync so split-analysis workers operate in the
-      // same coordinate space as the pipeline result.
-      sourceImageData: imageData,
-      processedWidth: imageData.width,
-      processedHeight: imageData.height,
-      pipeline: { status: 'running', currentStage: 'quantize', stageProgress: 0, error: null },
-    });
+    const context = generationStarted(trigger, settings, defaultSettings);
+    const started = performance.now();
+    let failureStage = 'prepare';
 
     const onProgress = (stage: PipelineStage, percent: number) => {
       if (token !== generationToken) return;
+      failureStage = stage;
       set({ pipeline: { status: 'running', currentStage: stage, stageProgress: percent, error: null } });
     };
 
     try {
+      // Use fresh pixels on every run. Split analysis needs the same coordinates.
+      const { imageData } = applyCropRotate(sourceImage, settings.cropRect, settings.rotation);
+      failureStage = 'quantize';
+      set({
+        sourceImageData: imageData,
+        processedWidth: imageData.width,
+        processedHeight: imageData.height,
+        pipeline: { status: 'running', currentStage: 'quantize', stageProgress: 0, error: null },
+      });
       const result = await runPipeline(imageData, settings, onProgress);
       if (token !== generationToken) return;
-      trackEvent('pipeline_complete', {
-        regions: result.regions.length,
-        palette_size: result.palette.length,
-        output_width: result.width,
-        output_height: result.height,
-      });
+      failureStage = 'finalize';
       // Best-effort carry-over of manual number positions
       const reanchored = reanchorOverrides(prevOverrides, result);
 
@@ -469,14 +460,22 @@ export const useAppStore = create<AppState>((set, get) => ({
               : null,
         };
       });
+      trackEvent('pipeline_complete', {
+        ...context, processing_ms: Math.round(performance.now() - started),
+        regions: result.regions.length, palette_size: result.palette.length,
+        output_width: result.width, output_height: result.height,
+      });
+      trackEvent('template_ready');
     } catch (err: unknown) {
       if (token !== generationToken) return;
       const message = err instanceof Error ? err.message : 'Pipeline failed';
       trackEvent('pipeline_error', {
-        message,
+        ...context, failure_stage: failureStage, processing_ms: Math.round(performance.now() - started),
       });
       set((s) => {
-        const previous = s.result && s.resultSettings ? imageDataForResult(sourceImage, s.resultSettings) : null;
+        const previous = s.result && s.resultSettings
+          ? (failureStage === 'prepare' ? s.sourceImageData : imageDataForResult(sourceImage, s.resultSettings))
+          : null;
         return {
           pipeline: { status: previous ? 'complete' : 'error', currentStage: null, stageProgress: 0, error: message },
           ...(previous ? { sourceImageData: previous, processedWidth: previous.width, processedHeight: previous.height } : {}),
@@ -487,11 +486,20 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setHoveredRegion: (id) => set((s) => ({ ui: { ...s.ui, hoveredRegion: id } })),
   setSelectedColor: (idx) => set((s) => ({ ui: { ...s.ui, selectedColor: idx } })),
-  setViewMode: (mode) => set((s) => ({ ui: { ...s.ui, viewMode: mode }, durableRevision: s.durableRevision + 1 })),
-  setActivePanel: (panel) => set((s) => ({ ui: { ...s.ui, activePanel: panel }, durableRevision: s.durableRevision + 1 })),
+  setViewMode: (mode) => {
+    if (mode === get().ui.viewMode) return;
+    set((s) => ({ ui: { ...s.ui, viewMode: mode }, durableRevision: s.durableRevision + 1 }));
+    trackEvent('preview_changed', { view_mode: mode });
+  },
+  setActivePanel: (panel) => {
+    if (panel === get().ui.activePanel) return;
+    set((s) => ({ ui: { ...s.ui, activePanel: panel }, durableRevision: s.durableRevision + 1 }));
+    trackEvent('panel_view', { panel });
+  },
   setZoomPan: (zoom, panX, panY) => set((s) => ({ ui: { ...s.ui, zoom, panX, panY } })),
 
   undo: () => {
+    const before = get().historyIndex;
     generationToken++;
     if (autoRegenTimer) { clearTimeout(autoRegenTimer); autoRegenTimer = null; }
     cancelSettingsHistory();
@@ -514,9 +522,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         })() : {}),
       };
     });
+    if (get().historyIndex !== before) trackEvent('feature_used', { feature: 'undo' });
   },
 
   redo: () => {
+    const before = get().historyIndex;
     generationToken++;
     if (autoRegenTimer) { clearTimeout(autoRegenTimer); autoRegenTimer = null; }
     cancelSettingsHistory();
@@ -539,9 +549,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         })() : {}),
       };
     });
+    if (get().historyIndex !== before) trackEvent('feature_used', { feature: 'redo' });
   },
 
   reorderPalette: (oldIndex: number, newIndex: number) => {
+    const before = get().paletteColorOrder;
     set((s) => {
       if (!s.result || oldIndex < 0 || newIndex < 0 || oldIndex >= s.result.palette.length || newIndex >= s.result.palette.length || oldIndex === newIndex) return {};
       
@@ -555,9 +567,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       return { paletteColorOrder: order, durableRevision: s.durableRevision + 1,
         ...appendHistory(s, { ...checkpoint(s), paletteColorOrder: order }) };
     });
+    if (get().paletteColorOrder !== before) trackEvent('feature_used', { feature: 'reorder_palette' });
   },
 
   changeRegionColor: (regionId: number, newColorIndex: number) => {
+    const before = get().result;
     set((s) => {
       if (!s.result || newColorIndex < 0 || newColorIndex >= s.result.palette.length ||
           !s.result.regions.some((region) => region.id === regionId && region.colorIndex !== newColorIndex)) return {};
@@ -591,6 +605,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return { result: newResult, labelOverrides: nextOverrides, durableRevision: s.durableRevision + 1,
         ...appendHistory(s, { ...checkpoint(s, newResult), labelOverrides: nextOverrides }) };
     });
+    if (get().result !== before) trackEvent('feature_used', { feature: 'recolor' });
   },
 
   setMergeMode: (mode) => set((s) => ({ ui: { ...s.ui, mergeMode: mode, selectedRegions: [] } })),
@@ -734,6 +749,9 @@ export const useAppStore = create<AppState>((set, get) => ({
           },
         };
       });
+      if (token === generationToken && get().result?.labelMap === output.labelMap) {
+        trackEvent('feature_used', { feature: 'merge' });
+      }
     } catch (err) {
       console.error('Failed to perform merge:', err);
     }
@@ -861,12 +879,16 @@ export const useAppStore = create<AppState>((set, get) => ({
           },
         };
       });
+      if (token === generationToken && get().result?.labelMap === output.labelMap) {
+        trackEvent('feature_used', { feature: 'split' });
+      }
     } catch (err) {
       console.error('Failed to perform split:', err);
     }
   },
 
   setLabelOverride: (regionId, x, y) => {
+    const before = get().labelOverrides;
     set((s) => {
       if (!s.result) return {};
       const label = s.result.labels.find((l) => l.regionId === regionId);
@@ -887,6 +909,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         ...appendHistory(s, { ...checkpoint(s), labelOverrides: next }),
       };
     });
+    if (get().labelOverrides !== before) trackEvent('feature_used', { feature: 'move_number' });
   },
 
   clearLabelOverride: (regionId) => {
