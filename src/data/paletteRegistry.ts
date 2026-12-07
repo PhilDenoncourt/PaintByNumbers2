@@ -41,13 +41,14 @@ export interface PresetPalette {
 // These point to the standard retail packs; append &tag=YOUR-TAG-20 for affiliate credit.
 
 const crayolaVendorUrls: Record<number, string> = {
-  8:   'https://amzn.to/4tPK7hY', // Crayola Crayons, 8 Count
-  16:  'https://amzn.to/46apq68', // Crayola Crayons, 16 Count
-  24:  'https://amzn.to/4tKDzku', // Crayola Crayons, 24 Count
-  48:  'https://amzn.to/4bXDeoa', // Crayola Crayons, 48 Count
-  64:  'https://amzn.to/4aDEFWr', // Crayola Crayons, 64 Count
-  96:  'https://amzn.to/3OOStpI', // Crayola Crayons, 96 Count
-  120: 'https://amzn.to/3OOStpI', // Crayola Crayons, 120 Count
+  8:   'https://link.amazon/B0bWoPRLU', // Crayola Crayons, 8 Count
+  16:  'https://link.amazon/B03ptPTyW', // Crayola Crayons, 16 Count
+  24:  'https://link.amazon/B0fF66HUf', // Crayola Crayons, 24 Count
+  48:  'https://link.amazon/B07Ka6u8T', // Crayola Crayons, 48 Count
+  64:  'https://link.amazon/B02jMAQcs', // Crayola Crayons, 64 Count
+  96:  'https://link.amazon/B0gnfVqF2', // Crayola Crayons, 96 Count
+  120: 'https://link.amazon/B02HuHK5q', // Crayola Crayons, 120 Count
+  152: 'https://link.amazon/B02HuHK5q', // Crayola Crayons, 152 Count
 };
 
 const crayolaPresets: PresetPalette[] = crayolaPalettes.map((p) => ({
@@ -81,7 +82,7 @@ const prismacolorPresets: PresetPalette[] = [
     label: 'Prismacolor Premier 72',
     brand: 'Prismacolor',
     medium: 'Colored Pencil',
-    vendorUrl: 'https://amzn.to/4tITP5z',
+    vendorUrl: 'https://link.amazon/A09jNV3Jb',
     size: prismacolor72.length,
     colors: dedup(prismacolor72),
   },
@@ -90,7 +91,7 @@ const prismacolorPresets: PresetPalette[] = [
     label: 'Prismacolor Premier 150',
     brand: 'Prismacolor',
     medium: 'Colored Pencil',
-    vendorUrl: 'https://amzn.to/4s5qLnj',
+    vendorUrl: 'https://link.amazon/B06yMmO0k',
     size: prismacolor72.length + prismacolor150extras.length,
     colors: dedup([...prismacolor72, ...prismacolor150extras]),
   },
@@ -104,7 +105,7 @@ const winsornewtonPresets: PresetPalette[] = [
     label: "Winsor & Newton Cotman 24-pan",
     brand: 'Winsor & Newton',
     medium: 'Watercolor',
-    vendorUrl: "https://amzn.to/3Oqr8dp",
+    vendorUrl: "https://link.amazon/B0gdQZcaz",
     size: cotman24.length,
     colors: dedup(cotman24),
   },
@@ -113,7 +114,7 @@ const winsornewtonPresets: PresetPalette[] = [
     label: "Winsor & Newton Cotman 45-pan",
     brand: 'Winsor & Newton',
     medium: 'Watercolor',
-    vendorUrl: "https://amzn.to/3OmL017",
+    vendorUrl: "https://link.amazon/B09ep4wxK",
     size: cotman24.length + cotman45extras.length,
     colors: dedup([...cotman24, ...cotman45extras]),
   },
@@ -127,7 +128,7 @@ const tombowPresets: PresetPalette[] = [
     label: 'Tombow Dual Brush 96-Pack',
     brand: 'Tombow',
     medium: 'Marker',
-    vendorUrl: 'https://amzn.to/3Ol1R4t',
+    vendorUrl: 'https://link.amazon/B0abfZVTN',
     size: tombow96.length,
     colors: dedup(tombow96),
   },

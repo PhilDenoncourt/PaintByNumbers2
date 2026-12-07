@@ -11,6 +11,11 @@ Start with the last 28 complete days. For newly instrumented features, start on
 the first full day after release. Compare equivalent periods and check the
 number of people behind each rate, especially on tablets.
 
+The expanded tracking went live on December 7, 2026. Use December 8 onward
+for full days of coverage. On release day, GA4 Realtime showed editor actions,
+affiliate impressions, generation timings and manual run counts on exports.
+Visitors who kept an older tab open can still send events without the new fields.
+
 | Tab | Question to answer |
 | --- | --- |
 | Visit to export | Where do active users leave the ordered journey from page view to loaded photo, generated template and export request? Compare desktop and mobile. |
@@ -97,11 +102,8 @@ them in this exploration, remove unused variables such as Gender and Country
 to make room, then import the two dimensions. Settings profile compares the
 current settings with the app defaults, including rendering settings.
 
-Two event-scoped custom metrics are registered and imported into Variables.
-GA disabled them in the Values picker during setup. When selectable, add
-**Processing time** (`processing_ms`, milliseconds) to Generation and
-**Manual runs before export** (`manual_runs`, standard) to Exports. If still
-disabled, try a new free-form tab with only Event name and the metric.
+The Generation tab includes **Processing time** (`processing_ms`, milliseconds).
+The Exports tab includes **Manual runs before export** (`manual_runs`, standard).
 These metrics sum observations. Divide total processing time by the event
 count on the completion row for the mean successful run time. Divide manual
 runs by export count for the mean at export. Repeated exports of one template
