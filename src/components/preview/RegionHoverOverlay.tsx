@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useLayoutEffect } from 'react';
+import { regionAtPoint } from '../../utils/regionAtPoint';
 import { useAppStore } from '../../state/appStore';
 import { useRenderLabels } from '../../state/useRenderLabels';
 import { labelAtPoint, type RenderLabel } from '../../utils/labels';
@@ -164,7 +165,7 @@ export function RegionHoverOverlay() {
         return;
       }
       setOverLabel(mergeMode === 'browse' && labelUnder(e.clientX, e.clientY) !== null);
-      setHoveredRegion(result.labelMap[Math.floor(p.y) * result.width + Math.floor(p.x)]);
+      setHoveredRegion(regionAtPoint(result, p.x, p.y));
     },
     [result, mergeMode, pointAt, labelUnder, makeGhost, setHoveredRegion]
   );
@@ -195,7 +196,8 @@ export function RegionHoverOverlay() {
       const p = pointAt(e.clientX, e.clientY);
       if (!p) return;
 
-      const regionId = result.labelMap[Math.floor(p.y) * result.width + Math.floor(p.x)];
+      const regionId = regionAtPoint(result, p.x, p.y);
+      if (regionId === null) return;
 
       if (mergeMode === 'merge') {
         // Toggle selection
@@ -247,8 +249,8 @@ export function RegionHoverOverlay() {
       const p = pointAt(e.clientX, e.clientY);
       if (!p) return;
 
-      const regionId = result.labelMap[Math.floor(p.y) * result.width + Math.floor(p.x)];
-      if (regionId !== undefined && regionId >= 0) {
+      const regionId = regionAtPoint(result, p.x, p.y);
+      if (regionId !== null) {
         changeRegionColor(regionId, newColorIndex);
       }
     },

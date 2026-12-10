@@ -94,6 +94,10 @@
     "redoTooltip": "Rétablir (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Largeur du pinceau",
+    "brushWidthHint": "Élimine les pointes peu contrastées trop fines pour ce pinceau au format de papier choisi. Réglez sur 0 pour désactiver.",
+    "smoothPhotoTexture": "Atténuer les textures fines de la photo",
+    "resizedBrushHint": "Ce modèle est conçu pour le format {{size}}. Changer le format d’impression change aussi la taille des détails à peindre.",
     "paletteSize": "Taille de la palette",
     "paletteModeLabel": "Mode de palette",
     "algorithm": "Style de couleur",

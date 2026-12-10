@@ -83,6 +83,19 @@ describe('local project round trip', () => {
     expect(() => dataUrlToBlob('javascript:alert(1)')).toThrow('Invalid source image');
   });
 
+  it('keeps old pixel-width settings and restores the physical brush settings of new projects', () => {
+    const saved = project();
+    saved.settings = { ...saved.settings, printSize: 'a3', brushWidthMm: 1.2 };
+    expect(validateProject(saved).settings).toMatchObject({ printSize: 'a3', brushWidthMm: 1.2 });
+    delete saved.settings.printSize;
+    delete saved.settings.brushWidthMm;
+    delete saved.settings.smoothTexture;
+    saved.settings.minRegionThickness = 4;
+    expect(validateProject(saved).settings).toMatchObject({
+      printSize: 'a4', brushWidthMm: 0, smoothTexture: false, minRegionThickness: 4,
+    });
+  });
+
   it('ignores a pipeline completion from a project that has been replaced', async () => {
     let finish!: (value: PipelineResult) => void;
     vi.mocked(runPipeline).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));

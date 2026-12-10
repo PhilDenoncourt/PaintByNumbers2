@@ -94,6 +94,10 @@
     "redoTooltip": "やり直す (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "筆幅",
+    "brushWidthHint": "選んだ用紙サイズで筆幅より細くなる、コントラストの低い突起を取り除きます。0にすると無効になります。",
+    "smoothPhotoTexture": "写真の細かな質感をなめらかにする",
+    "resizedBrushHint": "この図案は {{size}} 用に作成されています。印刷サイズを変えると、塗る部分の大きさも変わります。",
     "paletteSize": "パレットのサイズ",
     "paletteModeLabel": "パレットモード",
     "algorithm": "カラースタイル",

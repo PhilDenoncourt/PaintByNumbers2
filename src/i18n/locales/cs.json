@@ -94,6 +94,10 @@
     "redoTooltip": "Znovu (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Šířka štětce",
+    "brushWidthHint": "Odstraní málo kontrastní výběžky, které jsou při zvoleném formátu papíru pro štětec příliš úzké. Hodnota 0 funkci vypne.",
+    "smoothPhotoTexture": "Vyhladit jemnou texturu fotografie",
+    "resizedBrushHint": "Šablona byla vytvořena pro formát {{size}}. Změnou velikosti tisku se změní i velikost detailů k vybarvení.",
     "paletteSize": "Velikost Palety",
     "paletteModeLabel": "Režim Palety",
     "algorithm": "Styl barev",

@@ -94,6 +94,10 @@
     "redoTooltip": "Refazer (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Largura do pincel",
+    "brushWidthHint": "Apara as pontas de baixo contraste que ficam estreitas demais para o pincel no tamanho de papel escolhido. Use 0 para desativar.",
+    "smoothPhotoTexture": "Suavizar texturas finas da foto",
+    "resizedBrushHint": "Este molde foi gerado para {{size}}. Alterar o tamanho da impressão também muda o tamanho dos detalhes a pintar.",
     "paletteSize": "Tamanho da Paleta",
     "paletteModeLabel": "Modo de Paleta",
     "algorithm": "Estilo de cor",

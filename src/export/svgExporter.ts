@@ -15,9 +15,11 @@ function escapeXml(value: string): string {
 
 function polygonToPath(points: { x: number; y: number }[]): string {
   if (points.length === 0) return '';
-  const parts = [`M${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`];
+  // Keep subpixel curve samples aligned on both sides of narrow channels.
+  const coord = (value: number) => value.toFixed(3).replace(/0{1,2}$/, '');
+  const parts = [`M${coord(points[0].x)} ${coord(points[0].y)}`];
   for (let i = 1; i < points.length; i++) {
-    parts.push(`L${points[i].x.toFixed(1)} ${points[i].y.toFixed(1)}`);
+    parts.push(`L${coord(points[i].x)} ${coord(points[i].y)}`);
   }
   parts.push('Z');
   return parts.join(' ');

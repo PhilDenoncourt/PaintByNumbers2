@@ -94,6 +94,10 @@
     "redoTooltip": "Rehacer (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Ancho del pincel",
+    "brushWidthHint": "Recorta las puntas de bajo contraste que sean demasiado estrechas para este pincel en el tamaño de papel elegido. Usa 0 para desactivar esta opción.",
+    "smoothPhotoTexture": "Suavizar la textura fina de la foto",
+    "resizedBrushHint": "La plantilla se generó para {{size}}. Si cambias el tamaño de impresión, también cambia el tamaño de los detalles.",
     "paletteSize": "Tamaño de Paleta",
     "paletteModeLabel": "Modo de Paleta",
     "algorithm": "Estilo de color",

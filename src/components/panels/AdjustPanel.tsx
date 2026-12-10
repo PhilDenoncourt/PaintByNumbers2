@@ -5,6 +5,7 @@ import { CropRotateModal } from '../controls/CropRotateModal';
 import { Segmented } from './Segmented';
 import { NUMBER_FONTS } from '../../utils/labels';
 import type { NumberFont } from '../../state/types';
+import { DEFAULT_PAPER_SIZE, PAPER_SIZES, type PaperSizeId } from '../../export/paperSizes';
 
 const NUMBER_FONT_OPTIONS: { value: NumberFont; labelKey: string; fallback: string }[] = [
   { value: 'sans', labelKey: 'controls.fontSans', fallback: 'Sans' },
@@ -162,6 +163,24 @@ export function AdjustPanel() {
           </p>
         </div>
 
+        <div className="flex flex-col gap-2">
+          <label className="text-[13px] font-semibold text-[#334155] dark:text-gray-200">
+            {t('controls.brushWidth')} · {(settings.brushWidthMm ?? 0).toFixed(1)} mm
+            <input type="range" min={0} max={3} step={0.1} value={settings.brushWidthMm ?? 0}
+              onChange={e => updateSettings({ brushWidthMm: Number(e.target.value) })}
+              disabled={disabled} className="block w-full mt-2 accent-blue-600" />
+          </label>
+          <p className="text-[11px] text-[#64748b] dark:text-gray-400">{t('controls.brushWidthHint')}</p>
+          <label className="text-xs text-[#475569] dark:text-gray-300">
+            {t('panels.export.paperSize')}
+            <select value={settings.printSize ?? DEFAULT_PAPER_SIZE} disabled={disabled}
+              onChange={e => updateSettings({ printSize: e.target.value as PaperSizeId })}
+              className="ml-2 rounded border border-gray-300 bg-white p-1 dark:bg-gray-800">
+              {PAPER_SIZES.map(size => <option key={size.id} value={size.id}>{size.label}</option>)}
+            </select>
+          </label>
+        </div>
+
         {/* Image tone */}
         <div className="border-t border-gray-100 dark:border-gray-700 pt-4">
           <div className="flex items-center justify-between mb-[13px]">
@@ -179,6 +198,11 @@ export function AdjustPanel() {
             )}
           </div>
           <div className="flex flex-col gap-[14px]">
+            <label className="flex items-center gap-2 text-xs text-[#475569] dark:text-gray-300">
+              <input type="checkbox" checked={settings.smoothTexture ?? false} disabled={disabled}
+                onChange={e => updateSettings({ smoothTexture: e.target.checked })} />
+              {t('controls.smoothPhotoTexture')}
+            </label>
             {toneSliders.map(({ key, label }) => (
               <div key={key}>
                 <div className="flex items-center justify-between mb-[5px]">

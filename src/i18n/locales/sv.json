@@ -94,6 +94,10 @@
     "redoTooltip": "Gör om (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Penselbredd",
+    "brushWidthHint": "Tar bort utstickande partier med låg kontrast som är för smala för penseln på det valda pappersformatet. Välj 0 för att stänga av.",
+    "smoothPhotoTexture": "Mjuka upp fina texturer i fotot",
+    "resizedBrushHint": "Mallen skapades för {{size}}. Om du ändrar utskriftsstorleken ändras även storleken på detaljerna som ska målas.",
     "paletteSize": "Pallettstorlek",
     "paletteModeLabel": "Palettläge",
     "algorithm": "Färgstil",

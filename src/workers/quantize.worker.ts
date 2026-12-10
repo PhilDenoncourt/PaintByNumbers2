@@ -1,5 +1,6 @@
 import { kmeansQuantize, fixedPaletteQuantize } from '../algorithms/kmeans';
 import { medianCutQuantize } from '../algorithms/mediancut';
+import { smoothPhotoTexture } from '../algorithms/textureSmoothing';
 import type { QuantizeInput, QuantizeOutput } from '../pipeline/types';
 
 self.onmessage = (e: MessageEvent) => {
@@ -12,11 +13,12 @@ self.onmessage = (e: MessageEvent) => {
     };
 
     let result: QuantizeOutput & { labPalette: [number, number, number][] };
+    const pixels = input.smoothTexture ? smoothPhotoTexture(input.pixels, input.width, input.height) : input.pixels;
 
     if (input.fixedPalette && input.fixedPalette.length > 0) {
       // Use the pre-defined palette — just map pixels to nearest colors
       result = fixedPaletteQuantize(
-        input.pixels,
+        pixels,
         input.width,
         input.height,
         input.fixedPalette,
@@ -26,7 +28,7 @@ self.onmessage = (e: MessageEvent) => {
       // Auto-generate palette with selected algorithm
       if (input.algorithm === 'mediancut') {
         result = medianCutQuantize(
-          input.pixels,
+          pixels,
           input.width,
           input.height,
           input.paletteSize,
@@ -35,7 +37,7 @@ self.onmessage = (e: MessageEvent) => {
       } else {
         // K-means (default)
         result = kmeansQuantize(
-          input.pixels,
+          pixels,
           input.width,
           input.height,
           input.paletteSize,

@@ -94,6 +94,10 @@
     "redoTooltip": "Refés (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Amplada del pinzell",
+    "brushWidthHint": "Retalla les puntes de poc contrast massa estretes per a aquest pinzell amb la mida de paper triada. Posa-hi 0 per desactivar-ho.",
+    "smoothPhotoTexture": "Suavitza les textures fines de la foto",
+    "resizedBrushHint": "La plantilla s’ha generat per al format {{size}}. Si canvies la mida d’impressió, també canvia la mida dels detalls.",
     "paletteSize": "Mida de la Paleta",
     "paletteModeLabel": "Mode de Paleta",
     "algorithm": "Estil de color",

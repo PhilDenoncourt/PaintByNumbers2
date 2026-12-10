@@ -94,6 +94,10 @@
     "redoTooltip": "Yinele (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Fırça genişliği",
+    "brushWidthHint": "Seçilen kâğıt boyutunda fırçaya göre fazla dar kalan düşük kontrastlı çıkıntıları kırpar. Kapatmak için 0 olarak ayarlayın.",
+    "smoothPhotoTexture": "Fotoğraftaki ince dokuları yumuşat",
+    "resizedBrushHint": "Bu şablon {{size}} için oluşturuldu. Baskı boyutunu değiştirmek, boyanacak ayrıntıların boyutunu da değiştirir.",
     "paletteSize": "Palet Boyutu",
     "paletteModeLabel": "Palet Modu",
     "algorithm": "Renk stili",
