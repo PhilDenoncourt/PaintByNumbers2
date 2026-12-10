@@ -1,4 +1,5 @@
 import { mergeSmallRegions } from '../algorithms/regionMerge';
+import { matchRegionColors } from '../algorithms/regionColors';
 import type { MergeInput, MergeOutput } from '../pipeline/types';
 
 self.onmessage = (e: MessageEvent) => {
@@ -9,7 +10,7 @@ self.onmessage = (e: MessageEvent) => {
   };
 
   try {
-    const { labelMap, regions } = mergeSmallRegions(
+    const merged = mergeSmallRegions(
       input.labelMap,
       input.regions,
       input.width,
@@ -22,16 +23,22 @@ self.onmessage = (e: MessageEvent) => {
         brushWidth: input.brushWidth,
         sourcePixels: input.sourcePixels,
         onProgress: (percent) => {
-          self.postMessage({ type: 'progress', percent, message: 'Merging small regions...' });
+          self.postMessage({ type: 'progress', percent: input.matchPresetRegions ? Math.round(percent * 0.8) : percent,
+            message: 'Merging small regions...' });
         },
       }
     );
 
-    const output: MergeOutput = { labelMap, regions };
+    let output: MergeOutput = merged;
+    if (input.matchPresetRegions && input.sourcePixels) {
+      self.postMessage({ type: 'progress', percent: 80, message: 'Matching paint colors...' });
+      output = matchRegionColors(merged.labelMap, merged.regions, input.width, input.height, input.sourcePixels, input.labPalette);
+      self.postMessage({ type: 'progress', percent: 100, message: 'Matching paint colors...' });
+    }
 
     self.postMessage(
       { type: 'result', payload: output },
-      { transfer: [labelMap.buffer] }
+      { transfer: [output.labelMap.buffer] }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Merge failed';

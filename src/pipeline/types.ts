@@ -35,6 +35,7 @@ export interface MergeInput {
   minRegionThickness: number;
   brushWidth?: number;
   sourcePixels?: Uint8ClampedArray;
+  matchPresetRegions?: boolean;
 }
 
 export interface MergeOutput {

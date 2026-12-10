@@ -74,7 +74,8 @@ export async function runPipeline(
   onProgress('merge', 0);
   const printScale = calculateLayout(width, height, quantized.palette.length, settings.printSize).scale;
   const brushWidth = (settings.brushWidthMm ?? 0) / printScale;
-  const sourcePixels = brushWidth > 1 ? new Uint8ClampedArray(imageData.data) : undefined;
+  const matchPresetRegions = Boolean(settings.presetPaletteId && fixedPalette);
+  const sourcePixels = brushWidth > 1 || matchPresetRegions ? new Uint8ClampedArray(imageData.data) : undefined;
   const merged = await runWorker<unknown, MergeOutput>(
     MergeWorker,
     {
@@ -86,6 +87,7 @@ export async function runPipeline(
       minRegionThickness: settings.minRegionThickness,
       brushWidth,
       sourcePixels,
+      matchPresetRegions,
       palette: quantized.palette,
       labPalette: quantized.labPalette,
     },

@@ -17,14 +17,15 @@ next.
 | Prismacolor Premier pencils | `src/data/prismacolorPalettes.ts` | 72, 150 |
 | Winsor & Newton Cotman watercolour | `src/data/winsornewtonPalettes.ts` | 24-pan, 45-pan |
 | Tombow Dual Brush markers | `src/data/tombowPalettes.ts` | 96 |
-| Perceptual colour matching | `fixedPaletteQuantize` in `src/algorithms/kmeans.ts` | ΔE2000 in LAB, via a 32³ RGB lookup table |
+| Perceptual colour matching | `fixedPaletteQuantize` in `src/algorithms/fixedPalette.ts` | Exact ΔE2000 search using the full RGB value of each input pixel |
 | Named colours in exports | `svgExporter.ts`, `pdfExporter.ts` | Legend prints "7 – Burnt Sienna", not "7 – #8a3324" |
 | Custom palette import | `src/components/controls/CustomPaletteControls.tsx` | Paste or upload hex codes / JSON |
 | Buy-the-set link | `PresetPalette.vendorUrl` | Amazon affiliate link per set |
 
-The matching itself is good and is worth saying out loud in marketing copy: colours are
-compared with **ΔE2000 in LAB space**, not nearest-RGB. That is why skin tones do not
-snap to a greenish crayon. Competitors that hand over hex codes are not doing this.
+After small regions merge, preset templates match each region's mean Lab colour back
+to the selected set. A neighbouring swatch can win a near tie along a weak photo edge.
+Adjacent regions assigned the same paint share one number. The result depends on the
+colours available in the box and the accuracy of its digital swatches.
 
 ## The actual gap
 

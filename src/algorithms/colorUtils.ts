@@ -5,6 +5,8 @@ function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
+const linearBytes = Float64Array.from({ length: 256 }, (_, c) => srgbToLinear(c));
+
 function linearToSrgb(c: number): number {
   const v = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
   return Math.round(Math.max(0, Math.min(255, v * 255)));
@@ -25,9 +27,9 @@ function labFInv(t: number): number {
 
 export function rgbToLab(r: number, g: number, b: number): [number, number, number] {
   // RGB -> linear -> XYZ
-  const rl = srgbToLinear(r);
-  const gl = srgbToLinear(g);
-  const bl = srgbToLinear(b);
+  const rl = linearBytes[r] ?? srgbToLinear(r);
+  const gl = linearBytes[g] ?? srgbToLinear(g);
+  const bl = linearBytes[b] ?? srgbToLinear(b);
 
   const x = (0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl) / Xn;
   const y = (0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl) / Yn;
