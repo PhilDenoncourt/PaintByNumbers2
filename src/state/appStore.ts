@@ -13,6 +13,7 @@ import type {
 } from './types';
 import { loadImageFromFile, imageToImageData, applyCropRotate } from '../utils/imageLoader';
 import { runPipeline } from '../pipeline/PipelineController';
+import { regionAtPoint } from '../utils/regionAtPoint';
 import { runRegionOpsWorker, runWorker } from '../utils/workerHelper';
 import type {
   SuggestMergeInput,
@@ -97,11 +98,8 @@ function reanchorOverrides(
   let kept = 0;
 
   for (const ov of entries) {
-    const ix = Math.round(ov.anchorX);
-    const iy = Math.round(ov.anchorY);
-    if (ix < 0 || iy < 0 || ix >= result.width || iy >= result.height) continue;
-
-    const newRegionId = result.labelMap[iy * result.width + ix];
+    const newRegionId = regionAtPoint(result, ov.anchorX, ov.anchorY);
+    if (newRegionId === null) continue;
     const label = labelsById.get(newRegionId);
     if (!label || label.colorIndex !== ov.colorIndex) continue;
 
@@ -191,6 +189,9 @@ export const defaultSettings: PipelineSettings = {
   algorithm: 'kmeans',
   minRegionSize: 50,
   minRegionThickness: 1,
+  brushWidthMm: 0.8,
+  printSize: 'a4',
+  smoothTexture: true,
   detailLevel: 30,
   simplificationEpsilon: 1.5,
   // Default to a real paint set (the revenue path): every region maps to a

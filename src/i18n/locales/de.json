@@ -94,6 +94,10 @@
     "redoTooltip": "Wiederholen (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Pinselbreite",
+    "brushWidthHint": "Entfernt kontrastarme Spitzen, die beim gewählten Papierformat zu schmal für den Pinsel sind. Bei 0 ist die Funktion aus.",
+    "smoothPhotoTexture": "Feine Fototexturen glätten",
+    "resizedBrushHint": "Diese Vorlage wurde für {{size}} erstellt. Bei einem anderen Druckformat ändert sich auch die Größe der zu malenden Details.",
     "paletteSize": "Palettengröße",
     "paletteModeLabel": "Palettenmodus",
     "algorithm": "Farbstil",

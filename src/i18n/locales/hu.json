@@ -94,6 +94,10 @@
     "redoTooltip": "Újra (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Ecsetszélesség",
+    "brushWidthHint": "Eltávolítja azokat a halvány kontrasztú nyúlványokat, amelyek a választott papírméreten túl keskenyek az ecsethez. A 0 érték kikapcsolja ezt a funkciót.",
+    "smoothPhotoTexture": "A fénykép finom textúrájának simítása",
+    "resizedBrushHint": "A sablon {{size}} mérethez készült. Más nyomtatási méretnél a festendő részletek mérete is változik.",
     "paletteSize": "Paletta mérete",
     "paletteModeLabel": "Paletta mód",
     "algorithm": "Színstílus",

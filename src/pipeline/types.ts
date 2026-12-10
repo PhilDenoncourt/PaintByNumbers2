@@ -7,6 +7,7 @@ export interface QuantizeInput {
   paletteSize: number;
   algorithm: 'kmeans' | 'mediancut';
   fixedPalette?: [number, number, number][]; // preset RGB palette – skip k-means
+  smoothTexture?: boolean;
 }
 
 export interface QuantizeOutput {
@@ -32,6 +33,8 @@ export interface MergeInput {
   height: number;
   minRegionSize: number;
   minRegionThickness: number;
+  brushWidth?: number;
+  sourcePixels?: Uint8ClampedArray;
 }
 
 export interface MergeOutput {

@@ -94,6 +94,10 @@
     "redoTooltip": "Ulangi (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Lebar kuas",
+    "brushWidthHint": "Pangkas ujung berkontras rendah yang terlalu sempit untuk kuas ini pada ukuran kertas yang dipilih. Atur ke 0 untuk menonaktifkan.",
+    "smoothPhotoTexture": "Haluskan tekstur halus pada foto",
+    "resizedBrushHint": "Pola ini dibuat untuk ukuran {{size}}. Mengubah ukuran cetak juga akan mengubah ukuran detail yang diwarnai.",
     "paletteSize": "Ukuran Palet",
     "paletteModeLabel": "Mode Palet",
     "algorithm": "Gaya warna",

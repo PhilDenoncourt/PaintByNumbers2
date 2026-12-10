@@ -94,6 +94,10 @@
     "redoTooltip": "Redo (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Brush width",
+    "brushWidthHint": "E go trim small tips wey dia colour close to wetin dey beside dem if dem too narrow for dis brush for di paper size wey you choose. Set am to 0 to turn am off.",
+    "smoothPhotoTexture": "Soften di fine texture for di photo",
+    "resizedBrushHint": "Dem make dis template for {{size}}. If you change di print size, di size of di small parts wey you go paint go change too.",
     "paletteSize": "Palette Size",
     "paletteModeLabel": "Palette Mode",
     "algorithm": "Colour style",

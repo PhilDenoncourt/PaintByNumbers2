@@ -34,7 +34,9 @@ export function ExportPanel() {
   // Exports must match what's on screen: same scale, same manual positions
   const renderLabels = useRenderLabels();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [pageSize, setPageSize] = useState<PaperSizeId>(DEFAULT_PAPER_SIZE);
+  const generatedSize = resultSettings?.printSize ?? DEFAULT_PAPER_SIZE;
+  const [overrideSize, setPageSize] = useState<PaperSizeId | null>(null);
+  const pageSize = overrideSize ?? generatedSize;
   // '' means print on one sheet at the chosen size rather than tiling.
   const [tileOnto, setTileOnto] = useState<PaperSizeId | ''>('');
 
@@ -160,6 +162,11 @@ export function ExportPanel() {
                       </select>
                     </label>
                   </div>
+                  {pageSize !== generatedSize && (resultSettings?.brushWidthMm ?? 0) > 0 && (
+                    <p className="text-[11px] text-[#64748b] dark:text-gray-400">
+                      {t('controls.resizedBrushHint', { size: PAPER_SIZES.find(size => size.id === generatedSize)?.label })}
+                    </p>
+                  )}
                   {tileOnto !== '' && tileOnto !== pageSize && (
                     <p className="text-[11px] text-[#94a3b8] dark:text-gray-500">
                       {t('panels.export.tileHint')}

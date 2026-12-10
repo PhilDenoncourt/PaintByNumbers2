@@ -94,6 +94,10 @@
     "redoTooltip": "重做 (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "画笔宽度",
+    "brushWidthHint": "按所选纸张尺寸，修整对比度低且窄于画笔的尖端。设为 0 即可关闭。",
+    "smoothPhotoTexture": "柔化照片中的细微纹理",
+    "resizedBrushHint": "此模板按 {{size}} 生成。更改打印尺寸也会改变待涂细节的大小。",
     "paletteSize": "调色板大小",
     "paletteModeLabel": "调色板模式",
     "algorithm": "色彩风格",

@@ -94,6 +94,10 @@
     "redoTooltip": "Ponów (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Szerokość pędzla",
+    "brushWidthHint": "Usuwa wypustki o niskim kontraście, które przy wybranym formacie papieru są zbyt wąskie dla pędzla. Ustaw 0, aby wyłączyć.",
+    "smoothPhotoTexture": "Wygładź drobną fakturę zdjęcia",
+    "resizedBrushHint": "Szablon przygotowano dla formatu {{size}}. Zmiana rozmiaru wydruku zmienia również wielkość detali do malowania.",
     "paletteSize": "Rozmiar Palety",
     "paletteModeLabel": "Tryb Palety",
     "algorithm": "Styl kolorów",

@@ -1,6 +1,7 @@
 import type { RegionInfo } from '../state/types';
 import { deltaE2000 } from './colorUtils';
 import { computeRegionThickness } from './regionThickness';
+import { trimBrushTips } from './brushCleanup';
 
 export interface MergeOptions {
   onProgress?: (percent: number) => void;
@@ -9,6 +10,8 @@ export interface MergeOptions {
    * neighbour. 1 (or less) disables the pass.
    */
   minThickness?: number;
+  brushWidth?: number;
+  sourcePixels?: Uint8ClampedArray;
 }
 
 /** 4-connectivity adjacency as a flat array of sets, indexed by region id. */
@@ -237,6 +240,9 @@ export function mergeSmallRegions(
     );
   }
 
+  if (options.sourcePixels && trimBrushTips(labelMap, width, height, options.sourcePixels, options.brushWidth ?? 0)) {
+    survivingRegions = rebuildRegions(labelMap, width, height, regionById);
+  }
   return { labelMap, regions: survivingRegions };
 }
 

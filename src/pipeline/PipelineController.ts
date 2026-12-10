@@ -3,6 +3,7 @@ import type { QuantizeOutput, SegmentOutput, MergeOutput, ContourOutput, LabelOu
 import { runWorker } from '../utils/workerHelper';
 import { findPresetPalette } from '../data/paletteRegistry';
 import { applyPreprocessing } from '../utils/preprocessImage';
+import { calculateLayout } from '../export/printLayout';
 import QuantizeWorker from '../workers/quantize.worker?worker';
 import SegmentWorker from '../workers/segment.worker?worker';
 import MergeWorker from '../workers/merge.worker?worker';
@@ -54,6 +55,7 @@ export async function runPipeline(
       paletteSize: fixedPalette ? fixedPalette.length : settings.paletteSize,
       algorithm: settings.algorithm,
       fixedPalette,
+      smoothTexture: settings.smoothTexture,
     },
     [pixelsCopy.buffer],
     (pct) => onProgress('quantize', pct)
@@ -70,6 +72,9 @@ export async function runPipeline(
 
   // Stage 3: Merge
   onProgress('merge', 0);
+  const printScale = calculateLayout(width, height, quantized.palette.length, settings.printSize).scale;
+  const brushWidth = (settings.brushWidthMm ?? 0) / printScale;
+  const sourcePixels = brushWidth > 1 ? new Uint8ClampedArray(imageData.data) : undefined;
   const merged = await runWorker<unknown, MergeOutput>(
     MergeWorker,
     {
@@ -79,10 +84,12 @@ export async function runPipeline(
       height,
       minRegionSize: settings.minRegionSize,
       minRegionThickness: settings.minRegionThickness,
+      brushWidth,
+      sourcePixels,
       palette: quantized.palette,
       labPalette: quantized.labPalette,
     },
-    [segmented.labelMap.buffer],
+    sourcePixels ? [segmented.labelMap.buffer, sourcePixels.buffer] : [segmented.labelMap.buffer],
     (pct) => onProgress('merge', pct)
   );
 

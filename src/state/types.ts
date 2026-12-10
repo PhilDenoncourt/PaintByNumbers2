@@ -1,3 +1,5 @@
+import type { PaperSizeId } from '../export/paperSizes';
+
 export type PipelineStage = 'quantize' | 'segment' | 'merge' | 'contour' | 'label';
 
 export type ViewMode = 'colored' | 'print' | 'sidebyside' | 'overlay';
@@ -79,6 +81,9 @@ export interface PipelineSettings {
    * by a neighbour. 1 disables the check.
    */
   minRegionThickness: number;
+  brushWidthMm?: number;
+  printSize?: PaperSizeId;
+  smoothTexture?: boolean;
   detailLevel: number;
   simplificationEpsilon: number;
   presetPaletteId: string | null; // e.g. 'crayola-8', null = auto

@@ -1,5 +1,6 @@
 import type { PipelineResult, PipelineSettings, LabelOverride } from '../state/types';
 import { defaultSettings } from '../state/appStore';
+import { PAPER_SIZES } from '../export/paperSizes';
 import type { LocalProject, ProjectCheckpoint } from './types';
 
 function record(value: unknown): Record<string, unknown> {
@@ -13,7 +14,13 @@ function number(value: unknown): number {
 }
 
 function settings(value: unknown): PipelineSettings {
-  const next = { ...defaultSettings, ...record(value) } as PipelineSettings;
+  // Older projects used the pixel-width control alone, without a photo texture filter.
+  const next = { ...defaultSettings, brushWidthMm: 0, smoothTexture: false, ...record(value) } as PipelineSettings;
+  if (typeof next.brushWidthMm !== 'number' || !Number.isFinite(next.brushWidthMm) ||
+      next.brushWidthMm < 0 || next.brushWidthMm > 3 ||
+      !PAPER_SIZES.some(size => size.id === next.printSize) || typeof next.smoothTexture !== 'boolean') {
+    throw new Error('Invalid brush settings');
+  }
   if (![0, 90, 180, 270].includes(next.rotation) ||
       !Number.isFinite(next.paletteSize) || next.paletteSize < 1 || next.paletteSize > 256) throw new Error('Invalid settings');
   if (next.cropRect) {

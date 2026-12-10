@@ -94,6 +94,10 @@
     "redoTooltip": "Ripristina (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Larghezza del pennello",
+    "brushWidthHint": "Elimina le punte a basso contrasto troppo strette per questo pennello nel formato di carta scelto. Imposta 0 per disattivare.",
+    "smoothPhotoTexture": "Attenua le texture fini della foto",
+    "resizedBrushHint": "Il modello è stato generato per il formato {{size}}. Cambiando il formato di stampa cambiano anche le dimensioni dei dettagli da dipingere.",
     "paletteSize": "Dimensione Tavolozza",
     "paletteModeLabel": "Modalità Tavolozza",
     "algorithm": "Stile colore",

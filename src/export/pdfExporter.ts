@@ -5,13 +5,10 @@ import { findPresetPalette } from '../data/paletteRegistry';
 import { computeRenderLabels, type RenderLabel } from '../utils/labels';
 import { DEFAULT_PAPER_SIZE, findPaperSize, type PaperSizeId } from './paperSizes';
 
-// --- Layout constants ---
-const MARGIN_MM = 10;
+import { calculateLayout, estimateLegendHeight, LEGEND_ENTRY_HEIGHT, LEGEND_ENTRY_WIDTH,
+  LEGEND_GAP, LEGEND_TITLE_HEIGHT, MARGIN_MM, type Layout } from './printLayout';
+
 const SWATCH_SIZE = 5; // mm
-const LEGEND_ENTRY_WIDTH = 45; // mm per legend column
-const LEGEND_ENTRY_HEIGHT = 7; // mm per legend row
-const LEGEND_TITLE_HEIGHT = 12; // mm for "Color Legend" title + padding
-const LEGEND_GAP = 5; // mm gap between image and legend
 
 // --- Tiling constants ---
 /** Unprintable border most desktop printers impose, kept clear on every tile. */
@@ -21,21 +18,6 @@ const TILE_OVERLAP_MM = 10;
 
 // --- Types ---
 
-interface Layout {
-  orientation: 'portrait' | 'landscape';
-  pageW: number;
-  pageH: number;
-  scale: number; // px -> mm
-  offsetX: number; // mm, image left edge
-  offsetY: number; // mm, image top edge
-  imageBottomY: number; // mm
-  /**
-   * Translation applied to the whole template when it is being windowed onto a
-   * smaller sheet. Zero for single-sheet output.
-   */
-  shiftX: number;
-  shiftY: number;
-}
 
 export interface TileGrid {
   cols: number;
@@ -62,44 +44,6 @@ export interface PdfExportOptions {
   tileOnto?: PaperSizeId | null;
 }
 
-// --- Layout calculation ---
-
-function estimateLegendHeight(paletteSize: number, availableWidth: number): number {
-  const cols = Math.max(1, Math.floor(availableWidth / LEGEND_ENTRY_WIDTH));
-  const rows = Math.ceil(paletteSize / cols);
-  return LEGEND_TITLE_HEIGHT + rows * LEGEND_ENTRY_HEIGHT;
-}
-
-function calculateLayout(
-  imgW: number,
-  imgH: number,
-  paletteSize: number,
-  pageSize: PaperSizeId = DEFAULT_PAPER_SIZE,
-): Layout {
-  const orientation: 'portrait' | 'landscape' = imgW > imgH ? 'landscape' : 'portrait';
-  const dims = findPaperSize(pageSize);
-  const pageW = orientation === 'landscape' ? dims.h : dims.w;
-  const pageH = orientation === 'landscape' ? dims.w : dims.h;
-
-  const drawableW = pageW - 2 * MARGIN_MM;
-  const drawableH = pageH - 2 * MARGIN_MM;
-
-  const legendH = estimateLegendHeight(paletteSize, drawableW);
-  const imageAreaH = drawableH - legendH - LEGEND_GAP;
-
-  const scaleX = drawableW / imgW;
-  const scaleY = imageAreaH / imgH;
-  const scale = Math.min(scaleX, scaleY);
-
-  const actualW = imgW * scale;
-  const actualH = imgH * scale;
-
-  const offsetX = MARGIN_MM + (drawableW - actualW) / 2;
-  const offsetY = MARGIN_MM + (imageAreaH - actualH) / 2;
-  const imageBottomY = offsetY + actualH;
-
-  return { orientation, pageW, pageH, scale, offsetX, offsetY, imageBottomY, shiftX: 0, shiftY: 0 };
-}
 
 /**
  * How many sheets of `sheet` a template laid out as `layout` needs, and how far

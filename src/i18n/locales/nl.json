@@ -94,6 +94,10 @@
     "redoTooltip": "Opnieuw (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "Penseelbreedte",
+    "brushWidthHint": "Verwijdert uitlopers met weinig contrast die op het gekozen papierformaat te smal zijn voor dit penseel. Kies 0 om dit uit te schakelen.",
+    "smoothPhotoTexture": "Fijne fototexturen verzachten",
+    "resizedBrushHint": "Dit patroon is gemaakt voor {{size}}. Bij een ander afdrukformaat verandert ook de grootte van de te schilderen details.",
     "paletteSize": "Paletgrootte",
     "paletteModeLabel": "Paletmodus",
     "algorithm": "Kleurstijl",

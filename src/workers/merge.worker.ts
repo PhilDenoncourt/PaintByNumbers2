@@ -19,6 +19,8 @@ self.onmessage = (e: MessageEvent) => {
       input.labPalette,
       {
         minThickness: input.minRegionThickness,
+        brushWidth: input.brushWidth,
+        sourcePixels: input.sourcePixels,
         onProgress: (percent) => {
           self.postMessage({ type: 'progress', percent, message: 'Merging small regions...' });
         },

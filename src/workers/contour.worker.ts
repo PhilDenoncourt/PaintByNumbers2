@@ -1,4 +1,4 @@
-import { extractAllContours } from '../algorithms/marchingSquares';
+import { extractAllContours } from '../algorithms/sharedContours';
 import type { ContourInput, ContourOutput } from '../pipeline/types';
 
 self.onmessage = (e: MessageEvent) => {
@@ -15,7 +15,8 @@ self.onmessage = (e: MessageEvent) => {
       input.smoothingPasses,
       (percent: number) => {
         self.postMessage({ type: 'progress', percent, message: 'Tracing outlines...' });
-      }
+      },
+      input.preserveCorners
     );
 
     const output: ContourOutput = { contours };

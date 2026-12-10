@@ -1,4 +1,5 @@
 import { trackEvent } from '../../utils/analytics';
+import { regionAtPoint } from '../../utils/regionAtPoint';
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../state/appStore';
@@ -244,11 +245,7 @@ export function PaintMode({ onClose }: PaintModeProps) {
       if (!canvas || !result) return null;
       const rect = canvas.getBoundingClientRect();
       const { scale, offsetX, offsetY } = viewRef.current;
-      const ix = Math.floor((clientX - rect.left - offsetX) / scale);
-      const iy = Math.floor((clientY - rect.top - offsetY) / scale);
-      if (ix < 0 || iy < 0 || ix >= result.width || iy >= result.height) return null;
-      const id = result.labelMap[iy * result.width + ix];
-      return id >= 0 ? id : null;
+      return regionAtPoint(result, (clientX - rect.left - offsetX) / scale, (clientY - rect.top - offsetY) / scale);
     },
     [result],
   );

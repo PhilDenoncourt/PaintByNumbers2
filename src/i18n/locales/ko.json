@@ -94,6 +94,10 @@
     "redoTooltip": "다시 실행 (Ctrl+Y)"
   },
   "controls": {
+    "brushWidth": "붓 너비",
+    "brushWidthHint": "선택한 용지 크기에서 붓으로 칠하기에 너무 가늘고 대비가 낮은 돌출부를 정리합니다. 0으로 설정하면 꺼집니다.",
+    "smoothPhotoTexture": "사진의 미세한 질감 부드럽게 하기",
+    "resizedBrushHint": "이 도안은 {{size}} 용지에 맞춰 생성되었습니다. 인쇄 크기를 바꾸면 칠할 부분의 크기도 달라집니다.",
     "paletteSize": "팔레트 크기",
     "paletteModeLabel": "팔레트 모드",
     "algorithm": "색상 스타일",
